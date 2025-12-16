@@ -18,8 +18,22 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	paths := []string{
+		"index.html",
+		"./index.html",
+		"../index.html",
+		"../../index.html",
+	}
 
-	data, err := os.ReadFile("../index.html")
+	var data []byte
+	var err error
+
+	for _, path := range paths {
+		data, err = os.ReadFile(path)
+		if err == nil {
+			break
+		}
+	}
 	if err != nil {
 		http.Error(w, "Could not read index.html", http.StatusInternalServerError)
 		return
